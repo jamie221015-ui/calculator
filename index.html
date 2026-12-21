@@ -632,7 +632,7 @@ body {
 </div> <!-- Compare Screenshot Overlay -->
 <div class="screenshot-overlay" id="compareScreenshotOverlay"> <div class="screenshot-inner" style="display:flex;flex-direction:column;height:100%;"> <div class="screenshot-toolbar"> <button class="btn-tool" onclick="closeCompareScreenshot()">✕ 關閉</button> <button class="btn-tool btn-copy-text" id="btnCompareCopyText" onclick="copyCompareText()">複製文字</button> <button class="btn-tool btn-copy-text" id="btnCompareSaveImg" onclick="saveCompareImage()" style="background:#5a3820;">📷 產生圖片</button> </div> <div id="compareReceiptCard" style="background:#F5EFE6;border-radius:16px;padding:16px;margin:0 4px;overflow-y:auto;flex:1;"></div> </div>
 </div> <!-- Gift Picker -->
-<div class="overlay" id="giftPickerOverlay"> <div class="sheet"> <div class="sheet-title"> 選擇贈品</div> <input class="search-input" id="giftSearchInput" placeholder="搜尋贈品名稱..." oninput="renderGiftPickerList()"> <div class="product-list" id="giftPickerList"></div> <button class="btn-cancel" onclick="closeGiftPicker()">取消</button> </div>
+<div class="overlay" id="giftPickerOverlay"> <div class="sheet"> <div class="sheet-title"> 選擇贈品</div> <input class="search-input" id="giftSearchInput" placeholder="搜尋贈品名稱..." oninput="renderGiftPickerList()"> <div class="product-list" id="giftPickerList"></div> <button class="btn-cancel" onclick="closeGiftPicker()">完成</button> </div>
 </div> <!-- Product Picker -->
 <div class="overlay" id="pickerOverlay">
   <div class="sheet" style="display:flex;flex-direction:column;max-height:88vh;">
@@ -1806,22 +1806,50 @@ function addGift(name) {
   const exist = gifts.find(i => i.name === name);
   if (exist) gifts = gifts.map(i => i.name===name ? Object.assign({}, i, {qty: i.qty+1}) : i);
   else gifts = [...gifts, {name: p.name, prices: p.prices, qty: 1, img: p.img || null}];
-  closeGiftPicker(); updateScreen();
+  updateScreen(); renderGiftPickerList();
+}
+function pickerGiftAdjust(name, delta) {
+  const exist = gifts.find(i => i.name === name);
+  if (!exist) { if (delta > 0) addGift(name); return; }
+  const q = exist.qty + delta;
+  if (q <= 0) gifts = gifts.filter(i => i.name !== name);
+  else gifts = gifts.map(i => i.name===name ? Object.assign({}, i, {qty: q}) : i);
+  updateScreen(); renderGiftPickerList();
 }
 function renderGiftPickerList() {
   const search = document.getElementById('giftSearchInput').value;
   const filtered = PRODUCTS.filter(p => p.name.includes(search));
   const list = document.getElementById('giftPickerList');
   if (filtered.length === 0) { list.innerHTML = '<div class="no-result">找不到商品</div>'; return; }
+  var qtyMap = {};
+  gifts.forEach(function(g) { qtyMap[g.name] = g.qty; });
+  var btnStyle = 'width:30px;height:30px;border:1px solid #d4a820;background:#fff8e0;font-size:17px;line-height:1;cursor:pointer;color:#b8860b;font-family:inherit;font-weight:300;';
   var _gph = '';
   filtered.forEach(function(p, idx) {
-    _gph += '<div class="product-option" data-gift-idx="' + idx + '">'
-      + '<span class="product-option-name">' + p.name + '</span>'
-      + '<span class="product-option-price" style="color:#c0392b;">價値 ' + ntd(p.prices[0]) + '</span></div>';
+    var q = qtyMap[p.name] || 0;
+    var imgHtml = p.img
+      ? '<img src="' + p.img + '" style="width:40px;height:40px;object-fit:cover;border-radius:8px;margin-right:10px;flex-shrink:0;">'
+      : '<div style="width:40px;height:40px;border-radius:8px;background:#f0e8df;margin-right:10px;flex-shrink:0;"></div>';
+    var ctrl = q > 0
+      ? '<div style="display:flex;align-items:center;flex-shrink:0;margin-left:8px;">'
+        + '<button data-gact="dec" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:8px 0 0 8px;">−</button>'
+        + '<span style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#b8860b;background:#fffbe6;border-top:1px solid #d4a820;border-bottom:1px solid #d4a820;">' + q + '</span>'
+        + '<button data-gact="inc" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:0 8px 8px 0;">+</button>'
+        + '</div>'
+      : '<button data-gact="inc" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:8px;margin-left:8px;flex-shrink:0;">+</button>';
+    _gph += '<div class="product-option" style="display:flex;align-items:center;padding:10px 12px;' + (q > 0 ? 'background:#faf8f5;' : '') + '">'
+      + imgHtml
+      + '<div style="flex:1;min-width:0;"><div class="product-option-name">' + p.name + '</div>'
+      + '<div class="product-option-price" style="color:#c0392b;">價値 ' + ntd(p.prices[0]) + '</div></div>'
+      + ctrl + '</div>';
   });
   list.innerHTML = _gph;
-  list.querySelectorAll('.product-option').forEach((el, idx) => {
-    el.addEventListener('click', () => addGift(filtered[idx].name));
+  list.querySelectorAll('[data-gact]').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var p = filtered[parseInt(btn.getAttribute('data-gidx'))];
+      pickerGiftAdjust(p.name, btn.getAttribute('data-gact') === 'inc' ? 1 : -1);
+    });
   });
 }
 function updateGiftQty(name, qty) {
