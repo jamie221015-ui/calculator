@@ -969,7 +969,7 @@ function openBundleScreenshot(slots) {
 
   slots.forEach(function(s) {
     var b = bundles[s];
-    var bPriceType = b.priceType || 0;
+    var bPriceType = priceType;
     var bShipping = b.shipping || 0;
     var bItems = b.items || [];
     var bGifts = b.gifts || [];
@@ -1574,6 +1574,7 @@ function updateScreen() {
       listEl.innerHTML = html;
     }
   }
+  syncActiveSlot();
   // Reset button
   var rb = document.getElementById('btnReset');
   if (rb) rb.style.display = items.length > 0 ? 'block' : 'none';
@@ -1606,6 +1607,7 @@ function adjustGiftQty(idx, delta) {
 }
 
 function handleReset() {
+  activeSlot = null;
   items = []; gifts = []; shipping = 0; note = '';
   var si = document.getElementById('shippingInput');
   if (si) si.value = '';
@@ -1621,6 +1623,7 @@ var currentEditSlot = null;
 var quoteMode = 'normal';
 function setQuoteMode(mode) {
   quoteMode = mode;
+  if (mode !== 'bundle') activeSlot = null;
   document.getElementById('tabNormal').classList.toggle('active', mode === 'normal');
   document.getElementById('tabBundle').classList.toggle('active', mode === 'bundle');
   document.getElementById('modeNormal').style.display = mode === 'normal' ? '' : 'none';
@@ -1645,13 +1648,31 @@ function refreshBqsSlots() {
 
 // ── 快速格子：點下去開商品選擇器，完成後存進該槽 ──────────────
 var slotPickerTarget = null;
+var activeSlot = null;
+// 組合模式：主畫面對商品／贈品／價格的任何修改，都同步回目前選的那一格
+function syncActiveSlot() {
+  if (!activeSlot || quoteMode !== 'bundle') return;
+  var hasAny = items.length > 0 || gifts.length > 0;
+  if (!bundles[activeSlot]) {
+    if (!hasAny) return;
+    bundles[activeSlot] = {label: activeSlot, items: [], gifts: [], shipping: 0, note: '', priceType: priceType};
+  }
+  var b = bundles[activeSlot];
+  b.items = JSON.parse(JSON.stringify(items));
+  b.gifts = JSON.parse(JSON.stringify(gifts));
+  b.priceType = priceType;
+  refreshBqsSlots();
+}
 function openSlotPicker(slot) {
   slotPickerTarget = slot;
-  // 把該槽現有商品載入 items，讓使用者在 picker 裡調整
+  activeSlot = slot;
+  // 把該槽現有商品、贈品載入，讓使用者在 picker 裡調整
   if (bundles[slot] && bundles[slot].items) {
     items = JSON.parse(JSON.stringify(bundles[slot].items));
+    gifts = JSON.parse(JSON.stringify(bundles[slot].gifts || []));
   } else {
     items = [];
+    gifts = [];
   }
   updateScreen();
   // 開商品選擇器
@@ -1672,6 +1693,7 @@ function confirmSlotPicker() {
   if (slotPickerTarget) {
     if (!bundles[slotPickerTarget]) bundles[slotPickerTarget] = {label: slotPickerTarget, items: [], gifts: [], shipping: 0, note: '', priceType: priceType};
     bundles[slotPickerTarget].items = JSON.parse(JSON.stringify(items));
+    bundles[slotPickerTarget].gifts = JSON.parse(JSON.stringify(gifts));
     bundles[slotPickerTarget].priceType = priceType;
     slotPickerTarget = null;
     refreshBqsSlots();
