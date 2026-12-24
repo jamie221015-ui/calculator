@@ -970,7 +970,7 @@ function openBundleScreenshot(slots) {
 
   slots.forEach(function(s) {
     var b = bundles[s];
-    var bPriceType = priceType;
+    var bPriceType = (b.priceType != null) ? b.priceType : 0;
     var bShipping = b.shipping || 0;
     var bItems = b.items || [];
     var bGifts = b.gifts || [];
@@ -1735,6 +1735,13 @@ function openSlotPicker(slot) {
   gifts = b && b.gifts ? JSON.parse(JSON.stringify(b.gifts)) : [];
   shipping = b ? (b.shipping || 0) : 0;
   note = b ? (b.note || '') : '';
+  if (b && b.priceType != null) {
+    priceType = b.priceType;
+    document.querySelectorAll('.price-tab').forEach(function(t,i){ t.classList.toggle('active', i===priceType); });
+    document.querySelectorAll('.price-opt-btn').forEach(function(t){ t.classList.toggle('active', parseInt(t.dataset.pi) === priceType); });
+    var pl = document.getElementById('priceToolLabel');
+    if (pl) pl.textContent = priceType === 0 ? '價格' : PRICE_LABELS[priceType];
+  }
   var si = document.getElementById('shippingInput'); if (si) si.value = shipping || '';
   var ni = document.getElementById('noteInput'); if (ni) ni.value = note;
   updateScreen();
