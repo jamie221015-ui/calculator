@@ -273,6 +273,7 @@ body {
 .bqs.has-items {
   background: rgba(94,64,40,0.12); border-color: #9A7040;
 }
+.bqs.active { border-color: #5E4028; box-shadow: 0 0 0 2px rgba(94,64,40,0.35); }
 .bqs-label { font-size: 15px; font-weight: 800; color: #3D2810; }
 .bqs-info { font-size: 10px; color: #9E8070; margin-top: 2px; }
 .btn-bundle {
@@ -827,9 +828,9 @@ function renderCompare() {
           var gImgH = g.img ? '<img src="' + g.img + '" style="width:32px;height:32px;object-fit:cover;border-radius:6px;margin-right:8px;flex-shrink:0;">' : '<div style="width:32px;height:32px;border-radius:6px;background:#EAE0D0;margin-right:8px;flex-shrink:0;"></div>';
           html += '<div style="display:flex;align-items:center;padding:5px 0;">'
             + gImgH
-            + '<div style="flex:1;"><div style="font-size:12px;color:#b8860b;font-weight:700;">' + g.name + '</div>'
-            + '<div style="font-size:10px;color:#d4a820;">× ' + g.qty + '（贈品）</div></div>'
-            + '<span style="font-size:12px;color:#b8860b;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
+            + '<div style="flex:1;"><div style="font-size:12px;color:#8C6A3F;font-weight:700;">' + g.name + '</div>'
+            + '<div style="font-size:10px;color:#B89F7A;">× ' + g.qty + '（贈品）</div></div>'
+            + '<span style="font-size:12px;color:#8C6A3F;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
         });
       }
       if (b.shipping > 0) {
@@ -888,9 +889,9 @@ function handleCompareCopy() {
         var gImgHtml = g.img ? '<img src="' + g.img + '" style="width:34px;height:34px;object-fit:cover;border-radius:7px;margin-right:8px;flex-shrink:0;">' : '<div style="width:34px;height:34px;border-radius:7px;background:#EAE0D0;margin-right:8px;flex-shrink:0;"></div>';
         html += '<div style="display:flex;align-items:center;padding:5px 0;">'
           + gImgHtml
-          + '<div style="flex:1;"><div style="font-size:12px;color:#b8860b;font-weight:700;">' + g.name + '</div>'
-          + '<div style="font-size:10px;color:#d4a820;">× ' + g.qty + '（贈品）</div></div>'
-          + '<span style="font-size:12px;color:#b8860b;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
+          + '<div style="flex:1;"><div style="font-size:12px;color:#8C6A3F;font-weight:700;">' + g.name + '</div>'
+          + '<div style="font-size:10px;color:#B89F7A;">× ' + g.qty + '（贈品）</div></div>'
+          + '<span style="font-size:12px;color:#8C6A3F;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
       });
     }
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;background:#7a6352;border-radius:10px;padding:8px 12px;">'
@@ -1005,9 +1006,9 @@ function openBundleScreenshot(slots) {
     var giftsHtml = bGifts.length > 0
       ? '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #e8dfd6;">'
         + bGifts.map(function(g){
-            return '<div style="background:rgba(255,210,0,0.06);border-radius:6px;padding:6px 8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">'
-              + '<span style="font-size:13px;font-weight:700;color:#b8860b;"> 贈品｜' + g.name + ' × ' + g.qty + '</span>'
-              + '<span style="font-size:12px;color:#b8860b;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
+            return '<div style="background:rgba(176,138,84,0.09);border-radius:6px;padding:6px 8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;">'
+              + '<span style="font-size:13px;font-weight:700;color:#8C6A3F;"> 贈品｜' + g.name + ' × ' + g.qty + '</span>'
+              + '<span style="font-size:12px;color:#8C6A3F;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';
           }).join('')
         + '</div>' : '';
 
@@ -1018,6 +1019,10 @@ function openBundleScreenshot(slots) {
         + '</div>' : '';
 
     var totalQty = bItems.reduce(function(acc,i){ return acc + i.qty; }, 0);
+    var bGiftValue = bGifts.reduce(function(acc,g){ return acc + g.prices[0] * g.qty; }, 0);
+    var bSaved = bItems.reduce(function(acc,i){ return acc + (i.prices[0] - i.prices[bPriceType]) * i.qty; }, 0) + bGiftValue;
+    var savedTag = bSaved > 0 ? '<span style="font-size:11px;color:#c0392b;font-weight:700;margin-right:10px;">現省 ' + ntd(bSaved) + '</span>' : '';
+    var bNoteHtml = b.note ? '<div style="margin-top:8px;font-size:11px;color:#8a7060;">備註：' + b.note + '</div>' : '';
 
     allSectionsHtml +=
       '<div style="margin-bottom:14px;border:1.5px solid #e6dccf;border-radius:14px;overflow:hidden;">'
@@ -1031,9 +1036,10 @@ function openBundleScreenshot(slots) {
       + '<div class="receipt-divider"></div>'
       + shipHtml
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">'
-      + '<span style="font-size:12px;color:#8a7060;font-weight:600;">小計</span>'
-      + '<span style="font-size:16px;font-weight:800;color:#3D2810;">' + ntd(slotGrand) + '</span>'
+      + '<span style="font-size:12px;color:#8a7060;font-weight:600;">總計</span>'
+      + '<span style="display:flex;align-items:baseline;">' + savedTag + '<span style="font-size:16px;font-weight:800;color:#3D2810;">' + ntd(slotGrand) + '</span></span>'
       + '</div>'
+      + bNoteHtml
       + '</div>'
       + '</div>';
   });
@@ -1163,7 +1169,7 @@ function openScreenshot() {
     + '<span style="font-size:11px;color:#a09080;font-weight:600;">共 ' + totalQty + ' 項商品</span>'
     + '</div>'
     + '<div>' + itemsHtml + '</div>'
-    + (gifts.length > 0 ? '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #e8dfd6;">' + gifts.map(function(g){return '<div style="background:rgba(255,210,0,0.06);border-radius:6px;padding:6px 8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;font-weight:700;color:#b8860b;"> 贈品｜' + g.name + ' × ' + g.qty + '</span><span style="font-size:12px;color:#b8860b;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';}).join('') + '</div>' : '')
+    + (gifts.length > 0 ? '<div style="margin-top:4px;padding-top:4px;border-top:1px dashed #e8dfd6;">' + gifts.map(function(g){return '<div style="background:rgba(176,138,84,0.09);border-radius:6px;padding:6px 8px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;font-weight:700;color:#8C6A3F;"> 贈品｜' + g.name + ' × ' + g.qty + '</span><span style="font-size:12px;color:#8C6A3F;font-weight:700;">價值 ' + ntd(g.prices[0]*g.qty) + '</span></div>';}).join('') + '</div>' : '')
     + '<div class="receipt-divider"></div>'
     + shipHtml
     + savedHtml
@@ -1299,7 +1305,14 @@ function renderPickerList() {
   filtered.forEach(function(p, pidx) {
     var inCart = existingMap[p.name] || 0;
     var imgHtml = p.img ? '<img src="' + p.img + '" style="width:40px;height:40px;object-fit:cover;border-radius:8px;margin-right:10px;flex-shrink:0;">' : '<div style="width:40px;height:40px;border-radius:8px;background:#f0e8df;margin-right:10px;flex-shrink:0;"></div>';
-    var badge = inCart > 0 ? '<div style="min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:8px;">×' + inCart + '</div>' : '<div style="min-width:22px;height:22px;border-radius:11px;border:1.5px solid #ddd;display:flex;align-items:center;justify-content:center;margin-left:8px;font-size:14px;color:#ccc;">+</div>';
+    var pbtn = 'width:30px;height:30px;border:1px solid var(--border);background:#EDE4D8;font-size:17px;line-height:1;cursor:pointer;color:var(--accent);font-family:inherit;font-weight:300;';
+    var badge = inCart > 0
+      ? '<div style="display:flex;align-items:center;flex-shrink:0;margin-left:8px;">'
+        + '<button data-pact="dec" data-pidx2="' + pidx + '" style="' + pbtn + 'border-radius:8px 0 0 8px;">−</button>'
+        + '<span style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);background:#F5EFE6;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">' + inCart + '</span>'
+        + '<button data-pact="inc" data-pidx2="' + pidx + '" style="' + pbtn + 'border-radius:0 8px 8px 0;">+</button>'
+        + '</div>'
+      : '<button data-pact="inc" data-pidx2="' + pidx + '" style="' + pbtn + 'border-radius:8px;margin-left:8px;flex-shrink:0;">+</button>';
     var rowStyle = inCart > 0 ? 'display:flex;align-items:center;padding:10px 12px;background:#faf8f5;' : 'display:flex;align-items:center;padding:10px 12px;';
     _ph += '<div class="product-option" data-pidx="' + pidx + '" style="' + rowStyle + '">'
       + imgHtml
@@ -1313,6 +1326,28 @@ function renderPickerList() {
       addItem(filtered[parseInt(el.getAttribute('data-pidx'))].name);
     });
   });
+  list.querySelectorAll('[data-pact]').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var p = filtered[parseInt(btn.getAttribute('data-pidx2'))];
+      if (btn.getAttribute('data-pact') === 'inc') addItem(p.name);
+      else pickerItemDec(p.name);
+    });
+  });
+}
+function pickerItemDec(name) {
+  var exist = items.find(function(i){ return i.name === name; });
+  if (!exist) return;
+  if (exist.qty <= 1) items = items.filter(function(i){ return i.name !== name; });
+  else items = items.map(function(i){ return i.name === name ? Object.assign({}, i, {qty: i.qty - 1}) : i; });
+  updateScreen();
+  renderPickerList();
+  var bar = document.getElementById('pickerSelectedBar');
+  if (bar) {
+    var n = items.length;
+    if (n > 0) { bar.style.display = 'block'; bar.textContent = '已加入 ' + n + ' 項商品，可繼續選擇或按「完成」'; }
+    else { bar.style.display = 'none'; }
+  }
 }
 
 function openManager() {
@@ -1356,19 +1391,19 @@ function renderManagerList() {
     });
   }
   if (gifts.length > 0) {
-    html += '<div style="font-size:11px;color:#b8860b;font-weight:700;margin:12px 0 4px;"> 贈品</div>';
+    html += '<div style="font-size:11px;color:#8C6A3F;font-weight:700;margin:12px 0 4px;"> 贈品</div>';
     gifts.forEach(function(g, idx) {
-      html += '<div class="manage-item-row" style="background:rgba(255,210,0,0.06);border-radius:8px;padding:8px;">'
+      html += '<div class="manage-item-row" style="background:rgba(176,138,84,0.09);border-radius:8px;padding:8px;">'
         + '<div class="manage-item-info">'
-        + '<div class="manage-item-name" style="color:#b8860b;">' + g.name + '</div>'
-        + '<div class="manage-item-unit" style="color:#b8860b;">價値 ' + ntd(g.prices[0]) + ' / 件</div>'
+        + '<div class="manage-item-name" style="color:#8C6A3F;">' + g.name + '</div>'
+        + '<div class="manage-item-unit" style="color:#8C6A3F;">價値 ' + ntd(g.prices[0]) + ' / 件</div>'
         + '</div>'
         + '<div class="qty-controls">'
         + '<button class="btn-qty btn-minus" data-act="gdec" data-idx="' + idx + '">−</button>'
         + '<span class="qty-val">' + g.qty + '</span>'
         + '<button class="btn-qty btn-plus" data-act="ginc" data-idx="' + idx + '">＋</button>'
         + '</div>'
-        + '<div class="manage-item-total" style="color:#b8860b;">' + ntd(g.prices[0]*g.qty) + '</div>'
+        + '<div class="manage-item-total" style="color:#8C6A3F;">' + ntd(g.prices[0]*g.qty) + '</div>'
         + '<button class="btn-remove" data-act="gremove" data-idx="' + idx + '">✕</button>'
         + '</div>';
     });
@@ -1548,19 +1583,19 @@ function updateScreen() {
       });
       gifts.forEach(function(g, gidx) {
         var gimgHtml = g.img
-          ? '<img class="item-row-pos-img" src="' + g.img + '" style="border:1px solid #d4a820;">'
-          : '<div class="item-row-pos-img" style="background:#fff8e0;"></div>';
-        html += '<div class="item-row-pos" style="background:rgba(255,210,0,0.04);">'
+          ? '<img class="item-row-pos-img" src="' + g.img + '" style="border:1px solid #D8C6A4;">'
+          : '<div class="item-row-pos-img" style="background:#F1E7D6;"></div>';
+        html += '<div class="item-row-pos" style="background:rgba(176,138,84,0.09);">'
           + gimgHtml
           + '<div class="item-row-pos-info">'
-          + '<div class="item-row-pos-name" style="color:#b8860b;">🎁 ' + g.name + '</div>'
-          + '<div class="item-row-pos-price" style="color:#b8860b;">贈品</div>'
+          + '<div class="item-row-pos-name" style="color:#8C6A3F;">' + g.name + '</div>'
+          + '<div class="item-row-pos-price"><span style="display:inline-block;padding:1px 8px;border-radius:6px;background:#EFE3CE;border:1px solid #D8C6A4;color:#8C6A3F;font-size:10px;font-weight:700;letter-spacing:0.08em;">贈品</span></div>'
           + '</div>'
           + '<div class="item-row-pos-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">'
           + '<div style="display:flex;align-items:center;gap:0;">'
-          + '<button onclick="adjustGiftQty(' + gidx + ',-1)" style="width:28px;height:28px;border-radius:8px 0 0 8px;border:1px solid #d4a820;background:#fff8e0;font-size:16px;line-height:1;cursor:pointer;color:#b8860b;font-family:inherit;font-weight:300;">−</button>'
-          + '<span style="min-width:28px;text-align:center;font-size:13px;font-weight:700;border-top:1px solid #d4a820;border-bottom:1px solid #d4a820;height:28px;display:flex;align-items:center;justify-content:center;background:#fffbe6;color:#b8860b;">' + g.qty + '</span>'
-          + '<button onclick="adjustGiftQty(' + gidx + ',1)" style="width:28px;height:28px;border-radius:0 8px 8px 0;border:1px solid #d4a820;background:#fff8e0;font-size:16px;line-height:1;cursor:pointer;color:#b8860b;font-family:inherit;font-weight:300;">+</button>'
+          + '<button onclick="adjustGiftQty(' + gidx + ',-1)" style="width:28px;height:28px;border-radius:8px 0 0 8px;border:1px solid var(--border);background:#EDE4D8;font-size:16px;line-height:1;cursor:pointer;color:var(--accent);font-family:inherit;font-weight:300;">−</button>'
+          + '<span style="min-width:28px;text-align:center;font-size:13px;font-weight:700;border-top:1px solid var(--border);border-bottom:1px solid var(--border);height:28px;display:flex;align-items:center;justify-content:center;background:#F5EFE6;">' + g.qty + '</span>'
+          + '<button onclick="adjustGiftQty(' + gidx + ',1)" style="width:28px;height:28px;border-radius:0 8px 8px 0;border:1px solid var(--border);background:#EDE4D8;font-size:16px;line-height:1;cursor:pointer;color:var(--accent);font-family:inherit;font-weight:300;">+</button>'
           + '</div>'
           + '</div>'
           + '</div>';
@@ -1569,6 +1604,7 @@ function updateScreen() {
     }
   }
   syncActiveSlot();
+  adjustBottomPad();
   // Reset button
   var rb = document.getElementById('btnReset');
   if (rb) rb.style.display = items.length > 0 ? 'block' : 'none';
@@ -1601,13 +1637,16 @@ function adjustGiftQty(idx, delta) {
 }
 
 function handleReset() {
-  activeSlot = null;
+  // 組合模式：AC 只清空目前選的那一格（A/B/C/D），並維持選取；一般模式照舊
+  if (quoteMode === 'bundle' && activeSlot) bundles[activeSlot] = null;
+  else activeSlot = null;
   items = []; gifts = []; shipping = 0; note = '';
   var si = document.getElementById('shippingInput');
   if (si) si.value = '';
   var ni = document.getElementById('noteInput');
   if (ni) ni.value = '';
   updateScreen();
+  if (typeof refreshBqsSlots === 'function') refreshBqsSlots();
 }
 
 // Bundle Manager
@@ -1615,6 +1654,20 @@ var currentEditSlot = null;
 
 // ── 模式切換 ──────────────────────────────────────────────────
 var quoteMode = 'normal';
+// 底部列在組合模式比較高，頁面底部留白要跟著底部列的高度走，工具列（價格/運費/贈品/備註）才不會被擋住
+function adjustBottomPad() {
+  var fb = document.querySelector('.fixed-bottom');
+  var calc = document.querySelector('.calculator');
+  if (!fb || !calc) return;
+  if (fb.style.display === 'none') return;   // 暫時隱藏時不要重算
+  calc.style.paddingBottom = Math.max(90, fb.offsetHeight + 24) + 'px';
+}
+window.addEventListener('resize', adjustBottomPad);
+document.addEventListener('DOMContentLoaded', function() {
+  var fb = document.querySelector('.fixed-bottom');
+  if (fb && window.ResizeObserver) new ResizeObserver(adjustBottomPad).observe(fb);
+  adjustBottomPad();
+});
 function setQuoteMode(mode) {
   quoteMode = mode;
   if (mode !== 'bundle') activeSlot = null;
@@ -1622,7 +1675,20 @@ function setQuoteMode(mode) {
   document.getElementById('tabBundle').classList.toggle('active', mode === 'bundle');
   document.getElementById('modeNormal').style.display = mode === 'normal' ? '' : 'none';
   document.getElementById('modeBundle').style.display = mode === 'bundle' ? '' : 'none';
-  if (mode === 'bundle') refreshBqsSlots();
+  if (mode === 'bundle') {
+    // 進入組合報價時自動選 A：A 已有內容就載入；否則把目前畫面上的商品直接當作 A
+    if (!activeSlot) {
+      var a = bundles.A;
+      if (a && ((a.items && a.items.length) || (a.gifts && a.gifts.length))) {
+        openSlotPicker('A');
+      } else {
+        activeSlot = 'A';
+        updateScreen();
+      }
+    }
+    refreshBqsSlots();
+  }
+  adjustBottomPad();
 }
 function refreshBqsSlots() {
   ['A','B','C','D'].forEach(function(k) {
@@ -1630,6 +1696,7 @@ function refreshBqsSlots() {
     var info = document.getElementById('bqs-' + k + '-info');
     if (!el || !info) return;
     var data = bundles[k];
+    el.classList.toggle('active', activeSlot === k);
     if (data && data.items && data.items.length > 0) {
       info.textContent = data.items.length + '項';
       el.classList.add('has-items');
@@ -1655,33 +1722,23 @@ function syncActiveSlot() {
   b.items = JSON.parse(JSON.stringify(items));
   b.gifts = JSON.parse(JSON.stringify(gifts));
   b.priceType = priceType;
+  b.shipping = shipping;
+  b.note = note;
   refreshBqsSlots();
 }
 function openSlotPicker(slot) {
-  slotPickerTarget = slot;
+  // 只切換到該組合（載入它的商品／贈品／運費／備註），不自動開商品列表
   activeSlot = slot;
-  // 把該槽現有商品、贈品載入，讓使用者在 picker 裡調整
-  if (bundles[slot] && bundles[slot].items) {
-    items = JSON.parse(JSON.stringify(bundles[slot].items));
-    gifts = JSON.parse(JSON.stringify(bundles[slot].gifts || []));
-  } else {
-    items = [];
-    gifts = [];
-  }
+  slotPickerTarget = null;
+  var b = bundles[slot];
+  items = b && b.items ? JSON.parse(JSON.stringify(b.items)) : [];
+  gifts = b && b.gifts ? JSON.parse(JSON.stringify(b.gifts)) : [];
+  shipping = b ? (b.shipping || 0) : 0;
+  note = b ? (b.note || '') : '';
+  var si = document.getElementById('shippingInput'); if (si) si.value = shipping || '';
+  var ni = document.getElementById('noteInput'); if (ni) ni.value = note;
   updateScreen();
-  // 開商品選擇器
-  var bar = document.getElementById('pickerSelectedBar');
-  if (bar) { bar.style.display = 'none'; }
-  document.getElementById('searchInput').value = '';
-  renderPickerList();
-  // 改 picker 標題
-  document.querySelector('#pickerOverlay .sheet-title').textContent = slot + ' 組合－選擇商品';
-  // 改完成按鈕行為
-  var doneBtn = document.querySelector('#pickerOverlay .btn-cancel');
-  if (doneBtn) doneBtn.onclick = function() { confirmSlotPicker(); };
-  var fb = document.querySelector('.fixed-bottom');
-  if (fb) fb.style.display = 'none';
-  document.getElementById('pickerOverlay').classList.add('show');
+  refreshBqsSlots();
 }
 function confirmSlotPicker() {
   if (slotPickerTarget) {
@@ -1842,7 +1899,7 @@ function renderGiftPickerList() {
   if (filtered.length === 0) { list.innerHTML = '<div class="no-result">找不到商品</div>'; return; }
   var qtyMap = {};
   gifts.forEach(function(g) { qtyMap[g.name] = g.qty; });
-  var btnStyle = 'width:30px;height:30px;border:1px solid #d4a820;background:#fff8e0;font-size:17px;line-height:1;cursor:pointer;color:#b8860b;font-family:inherit;font-weight:300;';
+  var btnStyle = 'width:30px;height:30px;border:1px solid var(--border);background:#EDE4D8;font-size:17px;line-height:1;cursor:pointer;color:var(--accent);font-family:inherit;font-weight:300;';
   var _gph = '';
   filtered.forEach(function(p, idx) {
     var q = qtyMap[p.name] || 0;
@@ -1852,17 +1909,22 @@ function renderGiftPickerList() {
     var ctrl = q > 0
       ? '<div style="display:flex;align-items:center;flex-shrink:0;margin-left:8px;">'
         + '<button data-gact="dec" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:8px 0 0 8px;">−</button>'
-        + '<span style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#b8860b;background:#fffbe6;border-top:1px solid #d4a820;border-bottom:1px solid #d4a820;">' + q + '</span>'
+        + '<span style="min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--accent);background:#F5EFE6;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">' + q + '</span>'
         + '<button data-gact="inc" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:0 8px 8px 0;">+</button>'
         + '</div>'
       : '<button data-gact="inc" data-gidx="' + idx + '" style="' + btnStyle + 'border-radius:8px;margin-left:8px;flex-shrink:0;">+</button>';
-    _gph += '<div class="product-option" style="display:flex;align-items:center;padding:10px 12px;' + (q > 0 ? 'background:#faf8f5;' : '') + '">'
+    _gph += '<div class="product-option" data-grow="' + idx + '" style="display:flex;align-items:center;padding:10px 12px;' + (q > 0 ? 'background:#faf8f5;' : '') + '">'
       + imgHtml
       + '<div style="flex:1;min-width:0;"><div class="product-option-name">' + p.name + '</div>'
       + '<div class="product-option-price" style="color:#c0392b;">價値 ' + ntd(p.prices[0]) + '</div></div>'
       + ctrl + '</div>';
   });
   list.innerHTML = _gph;
+  list.querySelectorAll('[data-grow]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      addGift(filtered[parseInt(el.getAttribute('data-grow'))].name);
+    });
+  });
   list.querySelectorAll('[data-gact]').forEach(function(btn) {
     btn.addEventListener('click', function(e) {
       e.stopPropagation();
